@@ -30,7 +30,6 @@ import com.github.mytv.core.designsystem.FrozenBackdrop
 import com.github.mytv.core.designsystem.LauncherColors
 import com.github.mytv.core.dynamiccolor.FIXED_SEED
 import com.github.mytv.core.dynamiccolor.RoomSeedCache
-import com.github.mytv.core.dynamiccolor.SchemeFactory
 import com.github.mytv.core.dynamiccolor.SchemeStyle
 import com.github.mytv.core.dynamiccolor.SeedExtractor
 import com.github.mytv.core.dynamiccolor.SeedResult
@@ -2291,12 +2290,6 @@ class LauncherModel(context: Context, private val resumeSession: Boolean = false
         val index = values.indexOf(current).takeIf { it >= 0 } ?: 0
         return values[(index + delta).mod(values.size)]
     }
-
-    fun startupSurfaceArgb(): Int = SchemeFactory.colorScheme(
-        FIXED_SEED,
-        SchemeStyle.fromKey(settingsValues["scheme_style"] ?: "tonal"),
-        (settingsValues["contrast"] ?: "0").toDoubleOrNull() ?: 0.0,
-    ).surface.toArgb()
 
     private fun applyCurrentTheme(animate: Boolean) {
         val tag = focus.current?.tag ?: return

@@ -112,15 +112,10 @@ class MainActivity : ComponentActivity() {
         model.localNetworkRequester = { requestLocalNetworkAccess() }
         model.tvListingsRequester = { requestTvListings() }
         lifecycleScope.launch {
-            val ready = runCatching {
-                withTimeoutOrNull(2_000L) { model.settingsReady.first { it } } != null
-            }.getOrDefault(false)
-            val surface = if (ready) {
-                runCatching { model.startupSurfaceArgb() }.getOrNull()
-            } else {
-                null
+            runCatching {
+                withTimeoutOrNull(2_000L) { model.settingsReady.first { it } }
             }
-            val background = surface ?: resources.getColor(R.color.splash_surface, theme)
+            val background = resources.getColor(R.color.splash_surface, theme)
             runCatching { window.setBackgroundDrawable(ColorDrawable(background)) }
             settingsReady = true
         }
