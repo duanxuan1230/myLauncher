@@ -695,8 +695,10 @@ class LauncherModel(context: Context, private val resumeSession: Boolean = false
         scope.launch {
             appsRepo.apps.collect {
                 apps = it
+                refreshSearchAvailability()
             }
         }
+        refreshSearchAvailability()
         scope.launch {
             appsRepo.loaded.collect { appsLoaded = it }
         }
@@ -1140,25 +1142,60 @@ class LauncherModel(context: Context, private val resumeSession: Boolean = false
         enterIdle("ambient")
     }
 
-    /** 系统搜索（Google TV 上是 Katniss）：先找全局搜索，再找 ASSIST；占位桩应用不算。 */
+    var searchAvailable by mutableStateOf(false)
+        private set
+    private var cachedSearchIntent: Intent? = null
+    private var searchRefreshJob: Job? = null
+
+    private fun refreshSearchAvailability() {
+        searchRefreshJob?.cancel()
+        searchRefreshJob = scope.launch {
+            val resolved = withContext(Dispatchers.IO) { searchIntent() }
+            cachedSearchIntent = resolved
+            val available = resolved != null
+            searchAvailable = available
+            if (!available && focus.current?.tag == "nav:search") {
+                focus.request("nav:home")
+            }
+        }
+    }
+
+    /** 系统搜索（Google TV 上是 Katniss）：先找全局搜索，再找 ASSIST；跳过占位桩、未导出或无权启动的组件。 */
     private fun searchIntent(): Intent? {
         val pm = appContext.packageManager
+        val selfPkg = appContext.packageName
         for (action in listOf(android.app.SearchManager.INTENT_ACTION_GLOBAL_SEARCH, Intent.ACTION_ASSIST)) {
             val intent = Intent(action)
             val info = pm.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY) ?: continue
-            val pkg = info.activityInfo?.packageName ?: continue
-            if (pkg == "android" || pkg.endsWith(".frameworkpackagestubs")) continue
-            return intent.setPackage(pkg)
+            val activity = info.activityInfo ?: continue
+            val pkg = activity.packageName ?: continue
+            if (pkg == "android" || pkg == selfPkg || pkg.endsWith(".frameworkpackagestubs")) continue
+            if (!activity.exported || !activity.enabled || activity.applicationInfo?.enabled == false) continue
+            val perm = activity.permission
+            if (!perm.isNullOrEmpty() &&
+                appContext.checkSelfPermission(perm) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) continue
+            return intent.setComponent(android.content.ComponentName(pkg, activity.name))
         }
         return null
     }
 
     fun openSearch(): Boolean {
-        val intent = searchIntent() ?: return false
+        val intent = cachedSearchIntent ?: searchIntent()?.also {
+            cachedSearchIntent = it
+            searchAvailable = true
+        } ?: run {
+            searchAvailable = false
+            if (focus.current?.tag == "nav:search") focus.request("nav:home")
+            return false
+        }
         return try {
-            appContext.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            appContext.startActivity(Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             true
         } catch (_: Exception) {
+            cachedSearchIntent = null
+            searchAvailable = false
+            if (focus.current?.tag == "nav:search") focus.request("nav:home")
             false
         }
     }

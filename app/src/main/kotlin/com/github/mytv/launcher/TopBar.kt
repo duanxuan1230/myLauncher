@@ -88,6 +88,7 @@ fun TopBar(
     highContrast: Boolean = false,
     hidden: Boolean = false,
     lift: Dp = 0.dp,
+    searchVisible: Boolean = true,
     mineVisible: Boolean = true,
 ) {
     val enabled = !overlayOpen
@@ -127,14 +128,16 @@ fun TopBar(
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CapsuleIcon(
-                    tag = "nav:search",
-                    enabled = enabled,
-                    colors = colors,
-                    onClick = onSearch,
-                    glyph = Glyphs.SEARCH,
-                    size = 36.dp,
-                )
+                if (searchVisible) {
+                    CapsuleIcon(
+                        tag = "nav:search",
+                        enabled = enabled,
+                        colors = colors,
+                        onClick = onSearch,
+                        glyph = Glyphs.SEARCH,
+                        size = 36.dp,
+                    )
+                }
                 NavTab(
                     tag = "nav:home",
                     label = stringResource(DsR.string.nav_home),

@@ -294,8 +294,9 @@ fun LauncherRoot(model: LauncherModel) {
                 return
             }
             if (direction == FocusDirection.Left || direction == FocusDirection.Right) {
-                // v4 §03：搜索图标在 Tab 胶囊最前面
-                val chain = listOf("nav:search", "nav:home", "nav:apps", "nav:widgets") +
+                // v4 §03：搜索图标在 Tab 胶囊最前面；无可用系统搜索时不显示
+                val chain = (if (model.searchAvailable) listOf("nav:search") else emptyList()) +
+                    listOf("nav:home", "nav:apps", "nav:widgets") +
                     (if (model.restrictedMode == "kids") emptyList() else listOf("nav:mine")) +
                     listOf("nav:ambient", "nav:settings")
                 val index = chain.indexOf(tag)
@@ -775,6 +776,7 @@ fun LauncherRoot(model: LauncherModel) {
             hidden = (page == "home" && homeLayoutNow?.browse == true) || page == "local_auth" ||
                 page == "viewer" || page == "player",
             lift = (homeLayoutNow?.lift ?: 0f).dp,
+            searchVisible = model.searchAvailable,
             mineVisible = model.restrictedMode != "kids",
         )
 
