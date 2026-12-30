@@ -360,21 +360,31 @@ private fun NavTab(
         shape = shape,
         onClick = onClick,
     ) { focused ->
-        val solid = focused || selected
+        // 焦点与当前页分离后区分三态：焦点用亮实心，当前页未聚焦用柔和半透明底，避免两个高亮页签混淆
+        val bg = when {
+            focused -> TabLight
+            selected -> TabLight.copy(alpha = 0.22f)
+            else -> Color.Transparent
+        }
+        val fg = when {
+            focused -> TabInk
+            selected -> colors.onSurface
+            else -> colors.onSurface.copy(alpha = 0.78f)
+        }
         Box(
             modifier = Modifier
                 .height(36.dp)
                 .launcherFocusRing(focused, shape)
                 .clip(shape)
-                .background(if (solid) TabLight else Color.Transparent)
+                .background(bg)
                 .padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = label,
-                color = if (solid) TabInk else colors.onSurface,
+                color = fg,
                 fontSize = 17.sp,
-                fontWeight = if (solid) FontWeight.SemiBold else FontWeight.Medium,
+                fontWeight = if (focused || selected) FontWeight.SemiBold else FontWeight.Medium,
             )
         }
     }

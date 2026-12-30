@@ -297,10 +297,6 @@ class LauncherModel(context: Context, private val resumeSession: Boolean = false
     var homeReset by mutableStateOf(false)
     var homeRequestVersion by mutableIntStateOf(0)
         private set
-
-    /** HOME 请求后短暂抑制 Tab 的停留自动切换，避免焦点过渡期间把页面切走。 */
-    var tabSwitchSuppressedUntil = 0L
-        private set
     var idleMode by mutableStateOf<String?>(null)
         private set
     var channelEntries by mutableStateOf<List<ChannelEntry>>(emptyList())
@@ -2648,7 +2644,6 @@ class LauncherModel(context: Context, private val resumeSession: Boolean = false
         homeRequestVersion++
         homeRequested = true
         homeFocusPending = true
-        tabSwitchSuppressedUntil = System.currentTimeMillis() + 1500
         homeReset = true
         initialFocusApplied = true
         refresh()

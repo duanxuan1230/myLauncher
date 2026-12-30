@@ -168,25 +168,6 @@ fun LauncherRoot(model: LauncherModel) {
     LaunchedEffect(model.homeRequestVersion) {
         if (model.homeRequestVersion > 0) focus.clearRowMemory()
     }
-    LaunchedEffect(focus.current?.tag, model.overlay) {
-        val tag = focus.current?.tag ?: return@LaunchedEffect
-        val target = when (tag) {
-            "nav:home" -> "home"
-            "nav:apps" -> "apps"
-            "nav:widgets" -> "widgets"
-            "nav:mine" -> "mine"
-            else -> return@LaunchedEffect
-        }
-        delay(320)
-        val suppressed = model.tabSwitchSuppressedUntil - System.currentTimeMillis()
-        if (suppressed > 0) delay(suppressed + 30)
-        if (model.initialFocusApplied && model.userActionVersion > 0 && focus.pendingTag == null &&
-            focus.current?.tag == tag && model.overlay == null && model.page != target &&
-            System.currentTimeMillis() >= model.tabSwitchSuppressedUntil
-        ) {
-            if (target == "mine") harness.enterMine(null) else model.switchPage(target)
-        }
-    }
 
     val diagnosticPrompt = stringResource(com.github.mytv.feature.harness.R.string.harness_prompt_diagnostic)
     val findPrompt = stringResource(com.github.mytv.feature.harness.R.string.harness_prompt_find)
@@ -392,27 +373,14 @@ fun LauncherRoot(model: LauncherModel) {
             }
             return
         }
-        if (direction == FocusDirection.Down && tag != null) {
-            // 搜索与右侧胶囊不对应页面：向下与当前页的 Tab 相同，进入本页内容
-            val pageTab = if (tag == "nav:search" || tag == "nav:ambient" || tag == "nav:settings") {
-                "nav:${model.page}"
-            } else {
-                tag
-            }
-            val targetPage = when (pageTab) {
-                "nav:home" -> "home"
-                "nav:apps" -> "apps"
-                "nav:widgets" -> "widgets"
-                "nav:mine" -> "mine"
-                else -> null
-            }
-            if (targetPage == model.page) {
-                val target = pageFirstFocus(pageTab)
-                if (target != null && target != tag) {
-                    focus.request(target)
-                    playNav(direction)
-                    return
-                }
+        if (direction == FocusDirection.Down && tag != null && tag.startsWith("nav:")) {
+            // 顶栏任一项按向下均进入当前页内容区（切页由确认键显式触发，不随焦点移动自动切换）
+            val pageTab = "nav:${model.page}"
+            val target = pageFirstFocus(pageTab)
+            if (target != null && target != tag) {
+                focus.request(target)
+                playNav(direction)
+                return
             }
         }
         val beforeRow = focus.current?.rowId
@@ -749,7 +717,7 @@ fun LauncherRoot(model: LauncherModel) {
             hazeInput = hazeInput,
             onTab = { target ->
                 if (target == "mine") harness.enterMine(null) else model.switchPage(target)
-                // 触屏点 Tab：原来的焦点元素随旧页面消失，遥控焦点落到这个 Tab 上（遥控器经过 Tab 切页时焦点也在 Tab 上）
+                // 切页后将焦点保持在对应 Tab（触屏点 Tab 时旧页面焦点会消失）
                 if (focus.current?.tag != "nav:$target") focus.request("nav:$target")
             },
             onSettings = model::openQuickSettings,
