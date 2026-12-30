@@ -752,7 +752,7 @@ class LauncherModel(context: Context, private val resumeSession: Boolean = false
             val (persistedPage, tag) = if (resumeSession) prefsRepo.readPageFocus() else null to null
             if (!homeRequested && persistedPage != null && persistedPage in setOf(
                     "home", "apps", "widgets", "settings", HarnessPages.MINE, HarnessPages.CHAT,
-                    HarnessPages.SESSIONS, HarnessPages.ENDPOINTS, HarnessPages.PRIVACY,
+                    HarnessPages.SESSIONS, HarnessPages.ENDPOINTS, HarnessPages.PRIVACY, HarnessPages.MCP,
                 )) {
                 page = persistedPage
                 if (isRemotePage(page)) startOrganizerService()
@@ -1745,7 +1745,7 @@ class LauncherModel(context: Context, private val resumeSession: Boolean = false
 
     private fun isRemotePage(value: String): Boolean = value == "organizer" || value == "viewer" || value == "player" ||
         value == HarnessPages.MINE || value == HarnessPages.CHAT || value == HarnessPages.SESSIONS ||
-        value == HarnessPages.ENDPOINTS || value == HarnessPages.PRIVACY
+        value == HarnessPages.ENDPOINTS || value == HarnessPages.PRIVACY || value == HarnessPages.MCP
 
     // ------------------------------------------------------------------ 查看页与播放页（v3 §14）
 

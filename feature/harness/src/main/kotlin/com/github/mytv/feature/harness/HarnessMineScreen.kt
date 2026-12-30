@@ -1,6 +1,7 @@
 package com.github.mytv.feature.harness
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -32,9 +35,15 @@ fun HarnessMineScreen(
     onSessions: () -> Unit,
     onPrivacy: () -> Unit,
     onOrganizer: () -> Unit,
+    onMcp: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxSize().padding(start = 58.dp, top = 100.dp)) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(start = 58.dp, top = 100.dp, end = 24.dp, bottom = 28.dp),
+    ) {
         HarnessTitle(stringResource(R.string.harness_mine))
         Row(modifier = Modifier.padding(top = 28.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             MineCard(
@@ -57,11 +66,15 @@ fun HarnessMineScreen(
                 onClick = onFindVideos,
             )
         }
-        Row(modifier = Modifier.padding(top = 26.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            modifier = Modifier.padding(top = 26.dp).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             HarnessButton("mine:sessions", stringResource(R.string.harness_sessions), onSessions, primary = false)
             HarnessButton("mine:endpoints", stringResource(R.string.harness_endpoints), onEndpoints, primary = false)
             HarnessButton("mine:privacy", stringResource(R.string.harness_privacy), onPrivacy, primary = false)
             HarnessButton("mine:remote", stringResource(R.string.harness_remote), onOrganizer, primary = false)
+            HarnessButton("mine:mcp", "局域网 MCP", onMcp, primary = false)
         }
     }
 }
