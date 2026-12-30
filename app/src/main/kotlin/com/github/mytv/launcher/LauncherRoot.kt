@@ -59,6 +59,7 @@ import com.github.mytv.feature.home.MenuOverlay
 import com.github.mytv.feature.home.PickerOverlay
 import com.github.mytv.feature.harness.HarnessChatScreen
 import com.github.mytv.feature.harness.HarnessEndpointScreen
+import com.github.mytv.feature.harness.HarnessMcpScreen
 import com.github.mytv.feature.harness.HarnessMineScreen
 import com.github.mytv.feature.harness.HarnessPages
 import com.github.mytv.feature.harness.HarnessPrivacyScreen
@@ -617,6 +618,7 @@ fun LauncherRoot(model: LauncherModel) {
                 onSessions = harness::openSessions,
                 onPrivacy = harness::openPrivacy,
                 onOrganizer = { model.harnessOpenRoute("organizer") },
+                onMcp = harness::openMcp,
             )
             HarnessPages.CHAT -> HarnessChatScreen(
                 state = harness.state,
@@ -657,6 +659,15 @@ fun LauncherRoot(model: LauncherModel) {
                 onReadGrant = harness::toggleReadGrant,
                 onClearHistory = harness::clearHistory,
                 onBack = harness::backFromPrivacy,
+                modifier = Modifier.padding(top = 70.dp),
+            )
+            HarnessPages.MCP -> HarnessMcpScreen(
+                state = harness.mcp.state,
+                onToggleEnabled = harness.mcp::setEnabled,
+                onSelectPermission = harness.mcp::setPermission,
+                onResetToken = { harness.mcp.resetToken() },
+                onRefreshEndpoints = harness.mcp::refreshEndpoints,
+                onBack = harness::backFromMcp,
                 modifier = Modifier.padding(top = 70.dp),
             )
             "organizer" -> PhoneOrganizerScreen(

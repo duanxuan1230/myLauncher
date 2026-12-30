@@ -16,7 +16,20 @@ object HarnessPages {
     const val SESSIONS = "harness_sessions"
     const val ENDPOINTS = "harness_endpoints"
     const val PRIVACY = "harness_privacy"
+    const val MCP = "harness_mcp"
 }
+
+data class HarnessMcpViewState(
+    val enabled: Boolean = false,
+    val running: Boolean = false,
+    val port: Int = 10593,
+    val token: String = "",
+    val permissionWire: String = "control",
+    val permissionLabel: String = "桌面控制",
+    val permissionSummary: String = "",
+    val endpoints: List<String> = emptyList(),
+    val error: String = "",
+)
 
 data class HarnessViewState(
     val endpoints: List<EndpointProfile> = emptyList(),

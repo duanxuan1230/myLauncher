@@ -50,6 +50,7 @@ class LauncherHarnessController(
     private val transport = OkHttpProviderTransport()
     internal val tools = LauncherHarnessTools(this)
     internal val engine = HarnessRunEngine(scope, repository, transport, tools, userAgent())
+    val mcp = com.github.mytv.launcher.mcp.LauncherMcpController(this, scope)
     private var runObservation: Job? = null
     private var secretDraft = ""
     private var endpointTestJob: Job? = null
@@ -61,6 +62,7 @@ class LauncherHarnessController(
 
     init {
         LauncherAppLog.init(appContext)
+        mcp.startIfEnabled()
         state = state.copy(
             readGrants = readGrants(),
             historyCollection = history.collectionEnabled,
@@ -114,6 +116,8 @@ class LauncherHarnessController(
     fun openSessions() = openSubpage(HarnessPages.SESSIONS, "sessions:back")
     fun openEndpoints() = openSubpage(HarnessPages.ENDPOINTS, "endpoint:dialect")
     fun openPrivacy() = openSubpage(HarnessPages.PRIVACY, "privacy:history_collection")
+    fun openMcp() = openSubpage(HarnessPages.MCP, "mcp:toggle")
+    fun backFromMcp() = enterMine("mine:mcp")
 
     private fun openSubpage(page: String, focus: String) {
         editor = null
@@ -137,6 +141,7 @@ class LauncherHarnessController(
             HarnessPages.ENDPOINTS -> { backFromEndpoints(); true }
             HarnessPages.SESSIONS -> { backFromSessions(); true }
             HarnessPages.PRIVACY -> { backFromPrivacy(); true }
+            HarnessPages.MCP -> { backFromMcp(); true }
             HarnessPages.CHAT -> { enterMine("mine:harness"); true }
             HarnessPages.MINE -> {
                 model.switchPage("home")

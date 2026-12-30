@@ -122,6 +122,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.zxing.core)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    testImplementation("junit:junit:4.13.2")
 }
 
 configurations.all {
