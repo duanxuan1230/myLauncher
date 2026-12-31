@@ -605,6 +605,6 @@ class UpdateManager(
         private const val APK_MIME_TYPE = "application/vnd.android.package-archive"
         const val DEFAULT_MIRROR = UpdateMirrors.AUTO
         const val DEFAULT_UPDATE_URL =
-            "https://github.com/mytv-android/myLauncher/releases/latest/download/version.json"
+            "https://github.com/mytv-android/myLauncher/releases/latest/download/update.json"
     }
 }
