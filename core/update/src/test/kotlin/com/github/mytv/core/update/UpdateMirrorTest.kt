@@ -9,7 +9,7 @@ import org.junit.Test
 
 class UpdateMirrorTest {
     private val manifestUrl =
-        "https://github.com/mytv-android/myLauncher/releases/latest/download/version.json"
+        "https://github.com/mytv-android/myLauncher/releases/latest/download/update.json"
     private val apkUrl =
         "https://github.com/mytv-android/myLauncher/releases/download/1.2.0/myLauncher.apk"
 
