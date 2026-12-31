@@ -2806,12 +2806,20 @@ class LauncherModel(context: Context, private val resumeSession: Boolean = false
                 val app = request?.app
                 closeMenu()
                 if (app != null) {
-                    try {
+                    val pkgUri = android.net.Uri.parse("package:${app.packageName}")
+                    val launched = runCatching {
                         val intent = Intent(Intent.ACTION_DELETE)
-                            .setData(android.net.Uri.parse("package:${app.packageName}"))
+                            .setData(pkgUri)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         appContext.startActivity(intent)
-                    } catch (_: Exception) {
+                    }.isSuccess
+                    if (!launched) {
+                        runCatching {
+                            val fallback = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                .setData(pkgUri)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            appContext.startActivity(fallback)
+                        }
                     }
                 }
             }
