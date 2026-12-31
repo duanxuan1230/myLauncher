@@ -56,8 +56,9 @@ import com.github.mytv.core.designsystem.R as DsR
 /** 顶栏胶囊左缘（官方图 x 46）。 */
 private val TopBarLeft = 46.dp
 
-/** 选中与焦点的 Tab 用浅色实心（官方图 #E6F2FF，字近黑）。 */
+/** 聚焦的 Tab 用浅色实心（官方图 #E6F2FF，字近黑）；仅当前页未聚焦时降级为半透明弱底，避免与焦点混淆。 */
 private val TabLight = Color(0xFFE6F2FF)
+private val TabSelectedBg = TabLight.copy(alpha = 0.18f)
 private val TabInk = Color(0xFF000005)
 
 /**
@@ -363,21 +364,30 @@ private fun NavTab(
         shape = shape,
         onClick = onClick,
     ) { focused ->
-        val solid = focused || selected
+        val bg = when {
+            focused -> TabLight
+            selected -> TabSelectedBg
+            else -> Color.Transparent
+        }
+        val textColor = when {
+            focused -> TabInk
+            selected -> TabLight
+            else -> colors.onSurface
+        }
         Box(
             modifier = Modifier
                 .height(36.dp)
                 .launcherFocusRing(focused, shape)
                 .clip(shape)
-                .background(if (solid) TabLight else Color.Transparent)
+                .background(bg)
                 .padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = label,
-                color = if (solid) TabInk else colors.onSurface,
+                color = textColor,
                 fontSize = 17.sp,
-                fontWeight = if (solid) FontWeight.SemiBold else FontWeight.Medium,
+                fontWeight = if (focused || selected) FontWeight.SemiBold else FontWeight.Medium,
             )
         }
     }
